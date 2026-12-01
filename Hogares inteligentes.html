@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hogares inteligentes y privacidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+/* VOICE: enciclopédico, sobrio, preciso; un trabajo académico que se lee como artículo de referencia.
+   IDEA: una entrada de enciclopedia con plano de la casa: los datos salen por las paredes.
+   PICTURE: corte de una casa con dispositivos y líneas punteadas que salen hacia la nube.
+   COLOUR and TYPE: mar profundo #0a2540 en la cabecera, cielo #8fd3ff, rosa señal #ff5c8a; series validadas azul/rosa; Hanken Grotesk.
+   LAYOUT: cabecera a todo ancho con plano; barra de secciones; artículo con ficha técnica lateral. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1626);--ink:light-dark(#0d1b2a,#e6eef7);--mut:light-dark(#4a5a6c,#9fb0c3);--line:light-dark(#d8e0e8,#24364d);--soft:light-dark(#f2f6fa,#11223a);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--link:light-dark(#0b5cad,#8fd3ff);--s1:light-dark(#1f6fb2,#3d95d6);--s2:light-dark(#e0457b,#e8537f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flow{animation:none!important}}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+header.band{background:var(--sea);color:#fff;padding-bottom:0}
+.hwrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:end}
+.kicker{color:var(--sky);font-size:14px;margin:0 0 10px}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 16px;text-wrap:balance}
+.lede{font-size:17px;color:#cfe3f5;max-width:60ch;margin:0 0 22px}
+.meta{font-size:14px;color:#9fc2e0;margin:0 0 28px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.flow{stroke-dasharray:4 7;animation:dash 2.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-22}}
+nav.toc-bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto;white-space:nowrap}
+.scroll a{flex:none;font-size:14px;text-decoration:none;padding:8px 12px;border-radius:999px;color:var(--ink);background:var(--soft);min-height:36px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--sky);color:var(--sea);outline:none}
+main{max-width:1240px;margin:0 auto;padding:clamp(24px,3vw,44px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+article h2{font-size:28px;line-height:1.15;font-weight:600;margin:52px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);text-wrap:balance}
+article h2:first-child{margin-top:0}
+article h3{font-size:19px;margin:28px 0 8px}
+article p,article li{max-width:72ch}
+.note{background:var(--soft);border-left:4px solid var(--sky);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.note.pink{border-left-color:var(--pink)}
+sup a{text-decoration:none;font-size:12px;padding:0 1px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0 6px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--soft)}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cap{font-size:13px;color:var(--mut);margin:0 0 18px}
+aside{position:sticky;top:76px}
+.infobox{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14.5px}
+.infobox h4{margin:0;background:var(--sea);color:#fff;padding:12px 14px;font-size:16px;font-weight:600}
+.infobox dl{margin:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.infobox dt,.infobox dd{margin:0;padding:8px 12px;border-top:1px solid var(--line)}
+.infobox dt{color:var(--mut)}
+/* gráficas */
+.chart{border:1px solid var(--line);border-radius:10px;padding:16px 18px 10px;margin:18px 0 6px}
+.chart h5{margin:0 0 4px;font-size:16px;font-weight:600}
+.chart .sub{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--mut);margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center;margin:9px 0;font-size:14.5px}
+.row .lab{line-height:1.25}
+.pair{display:grid;gap:2px}
+.bar{position:relative;display:flex;align-items:center;gap:8px;height:18px;cursor:default}
+.bar span.f{height:100%;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}
+.bar.b span.f{background:var(--s2)}
+.bar.c span.f{background:var(--sea)}:root:not([data-theme=light]) .bar.c span.f{background:light-dark(var(--sea),var(--sky))}
+.bar em{font-style:normal;font-size:13px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.range{position:relative;height:18px;background:transparent}
+.range span{position:absolute;top:0;height:100%;border-radius:4px;background:var(--s1)}
+.range.b span{background:var(--s2)}
+.range em{position:absolute;top:0;font-style:normal;font-size:13px;white-space:nowrap;line-height:18px}
+.axis{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;font-size:12px;color:var(--mut);margin-top:4px}
+.axis div:last-child{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:3px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .12s;z-index:20;max-width:260px}
+.tl{list-style:none;padding:0;margin:16px 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 16px 22px}.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--sky);border:2px solid var(--sea)}
+.tl b{display:inline-block;min-width:96px;white-space:nowrap}
+.verdict{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.verdict.ok{background:#d9f3e3;color:#0d4a27}.verdict.mid{background:#ffe3ea;color:#7a1033}.verdict.open{background:#e6ecf3;color:#24364d}
+.hyp{font-size:17.5px;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0}
+.gap3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.gap3 div{border:1px solid var(--line);border-radius:10px;padding:14px}
+.gap3 b{display:block;font-size:15px;margin-bottom:4px}
+.gap3 .arrow{font-size:28px;line-height:1;font-weight:300;color:var(--s2)}
+.gap3 div:nth-child(3) .arrow{color:var(--mut)}
+.concl{background:var(--sea);color:#e6eef7;border-radius:12px;padding:22px 24px;margin:16px 0}
+.concl p{margin:0;font-size:17.5px;max-width:none}
+ol.refs{font-size:14.5px;padding-left:28px}ol.refs li{margin:0 0 10px;overflow-wrap:anywhere}ol.refs li:target{background:var(--soft);outline:2px solid var(--sky)}
+.tag{font-size:12px;color:var(--mut)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:760px){.hwrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}.gap3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.row,.axis{grid-template-columns:minmax(0,110px) minmax(0,1fr)}.row{font-size:13px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="hwrap">
+    <div>
+      <p class="kicker">Estado del arte · Equipo Se Aceptan Cookies · Seminario de Negocios Internacionales III · FCA UNAM · Grupo 1746 · 2027-1</p>
+      <h1>Dispositivos inteligentes y privacidad en los hogares de EE. UU. (2020–2026)</h1>
+      <p class="lede">Entre 2020 y 2026 el hogar inteligente se volvió masivo y la recopilación de datos se hizo más íntima: voz, video, presencia y lo que se ve en la televisión. Los consumidores ganaron derechos en papel, pero su control práctico siguió siendo bajo y, en algunos casos, se redujo.</p>
+      <p class="meta">Última actualización: 24 de noviembre de 2026 · 24 referencias · 6 gráficas</p>
+    </div>
+    <div class="fig" aria-label="Plano de una casa con dispositivos que envían datos a la nube">
+      <svg viewBox="0 0 560 360" preserveAspectRatio="xMidYMax meet" role="img">
+        <defs>
+          <linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#123a63"/><stop offset="1" stop-color="#0d2d4f"/></linearGradient>
+          <linearGradient id="cl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe9fb"/></linearGradient>
+        </defs>
+        <g transform="translate(410 28)">
+          <ellipse cx="60" cy="52" rx="62" ry="10" fill="#06192d" opacity=".5"/>
+          <path d="M14 42a22 22 0 0 1 20-28a28 28 0 0 1 52 4a20 20 0 0 1 22 24z" fill="url(#cl)"/>
+          <text x="60" y="76" text-anchor="middle" fill="#8fd3ff" font-size="13" font-family="Hanken Grotesk">Nube del fabricante</text>
+        </g>
+        <path d="M40 360V170L230 60l190 110v190z" fill="url(#wall)"/>
+        <path d="M20 178L230 52l210 126" fill="none" stroke="#8fd3ff" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="40" y1="262" x2="420" y2="262" stroke="#1f4f7f" stroke-width="2"/>
+        <line x1="230" y1="170" x2="230" y2="360" stroke="#1f4f7f" stroke-width="2"/>
+        <g font-family="Hanken Grotesk" font-size="12" fill="#cfe3f5">
+          <g transform="translate(110 215)"><rect x="-14" y="-18" width="28" height="36" rx="12" fill="#ff5c8a"/><circle cx="0" cy="-6" r="3" fill="#0a2540"/><text x="0" y="34" text-anchor="middle">Asistente de voz</text></g>
+          <g transform="translate(320 205)"><rect x="-26" y="-18" width="52" height="32" rx="3" fill="#8fd3ff"/><rect x="-6" y="14" width="12" height="6" fill="#8fd3ff"/><text x="0" y="40" text-anchor="middle">Smart TV</text></g>
+          <g transform="translate(110 312)"><circle r="15" fill="none" stroke="#8fd3ff" stroke-width="3"/><text x="0" y="5" text-anchor="middle" fill="#8fd3ff" font-size="11">21°</text><text x="0" y="36" text-anchor="middle">Termostato</text></g>
+          <g transform="translate(320 312)"><circle r="6" fill="#ffffff"/><circle r="14" fill="none" stroke="#ffffff" stroke-opacity=".4" stroke-width="2"/><text x="0" y="36" text-anchor="middle">Sensores</text></g>
+          <g transform="translate(445 300)"><rect x="-12" y="-22" width="24" height="40" rx="6" fill="#ffffff"/><circle cy="-8" r="6" fill="#0a2540"/><circle cy="-8" r="2.5" fill="#ff5c8a"/><text x="0" y="36" text-anchor="middle">Cámara / timbre</text></g>
+          <g transform="translate(230 128)"><path d="M-9 -8a9 9 0 1 1 18 0c0 6-5 8-5 13h-8c0-5-5-7-5-13z" fill="#ffe08a"/><text x="0" y="24" text-anchor="middle">Iluminación</text></g>
+        </g>
+        <g fill="none" stroke-width="2" stroke-linecap="round">
+          <path class="flow" d="M110 196C150 120 300 40 420 66" stroke="#ff5c8a"/>
+          <path class="flow" d="M320 186C350 130 400 100 440 80" stroke="#8fd3ff"/>
+          <path class="flow" d="M445 276C500 200 510 120 488 86" stroke="#ff5c8a"/>
+          <path class="flow" d="M110 296C40 220 120 90 420 62" stroke="#8fd3ff" opacity=".6"/>
+          <path class="flow" d="M320 298C380 240 420 150 460 86" stroke="#ffffff" opacity=".5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="toc-bar" aria-label="Secciones">
+  <div class="scroll">
+    <a href="#resumen">Resumen</a><a href="#pregunta">Pregunta e hipótesis</a><a href="#adopcion">Adopción</a><a href="#datos">Qué datos se recopilan</a><a href="#preocupaciones">Preocupaciones</a><a href="#balance">Comodidad vs. riesgo</a><a href="#control">Control real</a><a href="#responsabilidad">Responsabilidad y regulación</a><a href="#cronologia">Cronología</a><a href="#vacios">Vacíos resueltos</a><a href="#hipotesis">Hipótesis</a><a href="#debates">Debates</a><a href="#conclusion">Conclusión</a><a href="#referencias">Referencias</a><a href="#glosario">Glosario</a>
+  </div>
+</nav>
+
+<main>
+<article>
+
+<h2 id="resumen">Resumen</h2>
+<p>El uso de dispositivos inteligentes en los hogares estadounidenses creció de forma sostenida entre 2020 y 2026: cerca de la mitad de los hogares con internet ya tiene al menos uno<sup><a href="#r12">12</a></sup>. La evidencia revisada indica que este crecimiento influyó en la privacidad por tres vías:</p>
+<ol>
+  <li><b>Más recopilación y más íntima.</b> Los dispositivos captan voz, video, presencia y consumo de medios, y estudios de medición confirman que esos datos se usan para publicidad<sup><a href="#r1">1</a>,<a href="#r20">20</a>,<a href="#r21">21</a></sup>.</li>
+  <li><b>Control nominal, no efectivo.</b> Existen opciones de privacidad, pero se usan poco, apagarlas suele costar funciones, son difíciles de ejercer y las empresas pueden retirarlas<sup><a href="#r5">5</a>,<a href="#r8">8</a>,<a href="#r22">22</a></sup>.</li>
+  <li><b>Respuesta institucional fragmentada.</b> No hay ley federal integral; la protección depende de leyes estatales, de sanciones posteriores y de una etiqueta voluntaria<sup><a href="#r7">7</a>,<a href="#r9">9</a>,<a href="#r16">16</a></sup>.</li>
+</ol>
+<p>La hipótesis del equipo queda <b>mayormente respaldada</b>, con un matiz: la «aceptación» de compartir datos se explica tanto por los beneficios como por la resignación ante la falta de alternativas<sup><a href="#r10">10</a>,<a href="#r19">19</a></sup>. La respuesta completa está en la <a href="#conclusion">Conclusión</a>.</p>
+
+<h2 id="pregunta">Pregunta e hipótesis</h2>
+<p><b>Pregunta principal.</b> ¿De qué manera el uso de dispositivos inteligentes en los hogares de Estados Unidos, entre 2020 y 2026, ha influido en la privacidad y el control que los consumidores tienen sobre sus datos personales?</p>
+<p><b>Preguntas secundarias.</b> (1) ¿Qué tipo de información personal recopilan los dispositivos inteligentes y cuáles son las principales preocupaciones de privacidad de sus usuarios? (2) ¿Cómo equilibran los consumidores los beneficios de comodidad y personalización con los riesgos de compartir sus datos?</p>
+<p><b>Hipótesis provisional.</b> El uso de dispositivos inteligentes ha facilitado las actividades cotidianas de los consumidores estadounidenses, pero también ha aumentado su exposición a la recopilación de datos personales. Muchos usuarios aceptan compartir información privada a cambio de comodidad y personalización, incluso cuando no conocen completamente cómo se utilizan sus datos o tienen poco control sobre ellos.</p>
+<p class="tag">Palabras clave: hogares inteligentes · dispositivos inteligentes · internet de las cosas · privacidad de los datos · recopilación de datos · autonomía de datos · percepción del consumidor · protección de datos personales.</p>
+
+<h2 id="adopcion">Contexto: adopción 2020–2026</h2>
+<p>Desde 2020, unos 13 millones de hogares estadounidenses con internet entraron al mercado del hogar inteligente, con lo que la base llegó a 54 millones<sup><a href="#r12">12</a></sup>. Parks Associates estima que el 49 % de los hogares con internet tiene al menos un producto central de hogar inteligente<sup><a href="#r12">12</a></sup>.</p>
+<div class="chart">
+  <h5>La base de hogares con dispositivos creció casi un tercio desde 2020</h5>
+  <p class="sub">Hogares de EE. UU. con internet que tienen al menos un dispositivo de hogar inteligente, millones</p>
+  <div class="row"><span class="lab">2020</span><div class="bar c" data-tip="2020: ≈ 41 millones (54 − 13)"><span class="f" style="width:75.9%"></span><em>≈ 41</em></div></div>
+  <div class="row"><span class="lab">2025</span><div class="bar c" data-tip="2025: 54 millones"><span class="f" style="width:100%"></span><em>54</em></div></div>
+  <p class="cap">El valor de 2020 se calcula restando los 13 millones de hogares nuevos al total de 2025. Fuente: Parks Associates (2025)<sup><a href="#r12">12</a></sup>.</p>
+</div>
+<p>Los hogares con hijos adoptan mucho más (63 % frente a 37 %), y el 52 % de quienes instalaron un dispositivo por su cuenta tuvo dificultades en la configuración<sup><a href="#r12">12</a></sup>. Si configurar el aparato ya es difícil, configurar su privacidad lo es todavía más.</p>
+
+<h2 id="datos">Qué datos se recopilan</h2>
+<p>La revisión sistemática de Buil-Gil et al. (63 estudios) identifica la invasión a la privacidad como el daño más estudiado en hogares inteligentes<sup><a href="#r1">1</a></sup>. Los casos y estudios del periodo permiten concretar qué datos salen de cada tipo de dispositivo:</p>
+<table class="stack">
+  <thead><tr><th>Dispositivo</th><th>Datos que recopila</th><th>Evidencia 2020–2026</th></tr></thead>
+  <tbody>
+    <tr><td>Asistente de voz</td><td>Grabaciones, transcripciones, geolocalización de la app, intereses inferidos</td><td>Amazon usa las interacciones con Echo para inferir intereses y dirigir anuncios dentro y fuera del dispositivo; las pujas publicitarias llegan a ser 30 veces más altas<sup><a href="#r20">20</a></sup>. La FTC acusó a Amazon de guardar grabaciones de niños indefinidamente<sup><a href="#r7">7</a></sup>.</td></tr>
+    <tr><td>Smart TV</td><td>Lo que aparece en pantalla, incluso desde cable o HDMI (ACR)</td><td>Un estudio de UC Davis, UCL y UC3M detectó tráfico de ACR al ver TV abierta y al usar la tele como monitor por HDMI<sup><a href="#r21">21</a></sup>. Texas demandó en 2025 a cinco fabricantes<sup><a href="#r14">14</a></sup>.</td></tr>
+    <tr><td>Cámara / timbre</td><td>Video del interior y exterior, rostros, actividad del vecindario</td><td>La FTC acusó a Ring de dar a empleados acceso sin restricción a videos (2023)<sup><a href="#r7">7</a></sup>. En 2026, Search Party, activada por defecto, desató críticas<sup><a href="#r15">15</a></sup>.</td></tr>
+    <tr><td>Termostato</td><td>Temperatura, horarios, presencia</td><td>Genera relativamente más confianza<sup><a href="#r5">5</a></sup>.</td></tr>
+    <tr><td>Sensores</td><td>Movimiento, puertas, rutinas</td><td>Los usuarios se sienten más responsables de su protección<sup><a href="#r5">5</a></sup>.</td></tr>
+    <tr><td>Iluminación</td><td>Horarios de uso, presencia</td><td>Desconfianza notable hacia los fabricantes<sup><a href="#r5">5</a></sup>.</td></tr>
+  </tbody>
+</table>
+<p class="cap">En los casos legales se trata de acusaciones; Amazon pactó sin admitir haber violado la ley.</p>
+
+<h2 id="preocupaciones">Preocupaciones de los usuarios</h2>
+<p>La encuesta del NIST a 401 usuarios (diciembre de 2025) compara cinco categorías de dispositivos. Los asistentes de voz son los que más preocupan y los dispositivos de seguridad los que menos, aunque los autores no encontraron diferencias estadísticamente significativas entre categorías<sup><a href="#r5">5</a></sup>.</p>
+<div class="chart">
+  <h5>Lo que escucha preocupa más que lo que vigila</h5>
+  <p class="sub">Usuarios al menos algo preocupados, por categoría (extremos del rango)</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Seguridad</span><span><i style="background:var(--s2)"></i>Privacidad</span></div>
+  <div class="row"><span class="lab">Asistentes de voz</span><div class="pair"><div class="bar" data-tip="Asistentes de voz · seguridad: 70 %"><span class="f" style="width:70%"></span><em>70 %</em></div><div class="bar b" data-tip="Asistentes de voz · privacidad: 73 %"><span class="f" style="width:73%"></span><em>73 %</em></div></div></div>
+  <div class="row"><span class="lab">Dispositivos de seguridad</span><div class="pair"><div class="bar" data-tip="Dispositivos de seguridad · seguridad: 53 %"><span class="f" style="width:53%"></span><em>53 %</em></div><div class="bar b" data-tip="Dispositivos de seguridad · privacidad: 54 %"><span class="f" style="width:54%"></span><em>54 %</em></div></div></div>
+  <div class="axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 %</span></div></div>
+  <p class="cap">Las otras tres categorías caen entre ambos extremos. Fuente: Haney et al. (2025)<sup><a href="#r5">5</a></sup>.</p>
+</div>
+<p>La preocupación es general y va en aumento. Pew repitió en 2023 varias preguntas de su encuesta de 2019, lo que permite comparar dentro del periodo:</p>
+<div class="chart">
+  <h5>Entre 2019 y 2023 creció la preocupación y bajó la comprensión</h5>
+  <p class="sub">Adultos de EE. UU., % que responde</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>2019</span><span><i style="background:var(--s2)"></i>2023</span></div>
+  <div class="row"><span class="lab">Preocupado por el uso de datos de las empresas</span><div class="pair"><div class="bar" data-tip="2019: 79 %"><span class="f" style="width:79%"></span><em>79 %</em></div><div class="bar b" data-tip="2023: 81 %"><span class="f" style="width:81%"></span><em>81 %</em></div></div></div>
+  <div class="row"><span class="lab">Preocupado por el uso de datos del gobierno</span><div class="pair"><div class="bar" data-tip="2019: 64 %"><span class="f" style="width:64%"></span><em>64 %</em></div><div class="bar b" data-tip="2023: 71 %"><span class="f" style="width:71%"></span><em>71 %</em></div></div></div>
+  <div class="row"><span class="lab">Entiende poco o nada qué hacen las empresas con sus datos</span><div class="pair"><div class="bar" data-tip="2019: 59 %"><span class="f" style="width:59%"></span><em>59 %</em></div><div class="bar b" data-tip="2023: 67 %"><span class="f" style="width:67%"></span><em>67 %</em></div></div></div>
+  <div class="row"><span class="lab">Entiende algo o mucho de las leyes de privacidad</span><div class="pair"><div class="bar" data-tip="2019: 37 %"><span class="f" style="width:37%"></span><em>37 %</em></div><div class="bar b" data-tip="2023: 27 %"><span class="f" style="width:27%"></span><em>27 %</em></div></div></div>
+  <div class="axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 %</span></div></div>
+  <p class="cap">Encuestas de 4,272 (2019) y 5,101 adultos (2023). Datos generales de privacidad, no exclusivos del hogar inteligente. Fuentes: Pew Research Center (2019, 2023)<sup><a href="#r18">18</a>,<a href="#r6">6</a></sup>.</p>
+</div>
+
+<h2 id="balance">Comodidad vs. riesgo: cómo deciden los consumidores</h2>
+<h3>El cálculo de privacidad</h3>
+<p>Chan-Olmsted, Chen y Kim (2024) parten de la paradoja personalización–privacidad: los consumidores sopesan beneficios contra preocupaciones, y la confianza y la experiencia inclinan la balanza<sup><a href="#r2">2</a></sup>. En el estudio del NIST, la razón más común para seguir usando el dispositivo fue que los beneficios superan a los riesgos (38 %)<sup><a href="#r5">5</a></sup>.</p>
+<h3>Aceptación por resignación</h3>
+<p>Las entrevistas del NIST encontraron que muchos aceptan los riesgos porque sus opciones son limitadas o no saben cómo actuar<sup><a href="#r4">4</a></sup>. Draper y Turow (2019) llaman a esto <b>resignación digital</b><sup><a href="#r10">10</a></sup>. Una encuesta de Annenberg (Universidad de Pensilvania) a 2,014 adultos lo cuantifica:</p>
+<div class="chart">
+  <h5>Casi todos quieren control; tres de cada cuatro se sienten resignados</h5>
+  <p class="sub">Adultos de EE. UU., 2022 (publicado en 2023)</p>
+  <div class="row"><span class="lab">Quiere controlar lo que los anunciantes saben de él</span><div class="bar c" data-tip="91 %"><span class="f" style="width:91%"></span><em>91 %</em></div></div>
+  <div class="row"><span class="lab">Cree que lo que saben las empresas puede dañarlo</span><div class="bar c" data-tip="80 %"><span class="f" style="width:80%"></span><em>80 %</em></div></div>
+  <div class="row"><span class="lab">Cree tener poco control</span><div class="bar c" data-tip="79 %"><span class="f" style="width:79%"></span><em>79 %</em></div></div>
+  <div class="row"><span class="lab">Reprobó un examen básico sobre prácticas de datos</span><div class="bar c" data-tip="77 % respondió bien 9 de 17 preguntas o menos"><span class="f" style="width:77%"></span><em>77 %</em></div></div>
+  <div class="row"><span class="lab">Resignado (quiere control y siente que no lo tiene)</span><div class="bar c" data-tip="74 %"><span class="f" style="width:74%"></span><em>74 %</em></div></div>
+  <div class="row"><span class="lab">Confía en que las empresas usen sus datos en su favor</span><div class="bar c" data-tip="14 %"><span class="f" style="width:14%"></span><em>14 %</em></div></div>
+  <div class="axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 %</span></div></div>
+  <p class="cap">Fuente: Turow et al. (2023), Annenberg School for Communication<sup><a href="#r19">19</a></sup>. La encuesta fue financiada con una donación sin restricciones de Facebook.</p>
+</div>
+<h3>Cuando hay información, la gente sí la usa</h3>
+<p>Un experimento de Carnegie Mellon y Duke encontró que los consumidores pagarían una prima importante por dispositivos con mejores prácticas de seguridad y privacidad<sup><a href="#r11">11</a></sup>. En la encuesta del NIST, alrededor del 70 % actuaría con esa información al comprar<sup><a href="#r5">5</a></sup>.</p>
+<div class="note"><b>Lectura para la pregunta 2.</b> Los consumidores sí equilibran beneficios y riesgos, pero lo hacen con poca información, pocas opciones y la sensación de que da igual. Cuando la información existe y es clara, cambia su conducta.</div>
+
+<h2 id="control">Control real sobre los datos</h2>
+<h3>Lo que hacen los usuarios</h3>
+<table>
+  <thead><tr><th>Acción o indicador (NIST, 2025)</th><th>Valor</th></tr></thead>
+  <tbody>
+    <tr><td>Acciones de protección promedio por usuario</td><td class="n">2.3</td></tr>
+    <tr><td>Configuró contraseña o PIN</td><td class="n">49 %</td></tr>
+    <tr><td>Limita la información que introduce en la app</td><td class="n">≈ 33 %</td></tr>
+    <tr><td>No tomó ninguna acción</td><td class="n">≈ 12 %</td></tr>
+    <tr><td>Usuarios de asistentes de voz que se sienten capaces de proteger su privacidad y seguridad</td><td class="n">37 %</td></tr>
+  </tbody>
+</table>
+<p class="cap">Fuente: Haney et al. (2025)<sup><a href="#r5">5</a></sup>. Además, el 56 % de los estadounidenses acepta con frecuencia las políticas de privacidad sin leerlas<sup><a href="#r6">6</a></sup>.</p>
+<h3>Lo que permiten las empresas</h3>
+<ul>
+  <li><b>Controles que casi nadie usa.</b> En marzo de 2025 Amazon retiró de algunos Echo el procesamiento de voz en el dispositivo; según la empresa, menos del 0.03 % lo usaba<sup><a href="#r8">8</a></sup>.</li>
+  <li><b>Privacidad a cambio de funciones.</b> Con la opción de no guardar grabaciones, el reconocimiento de voz deja de funcionar<sup><a href="#r8">8</a></sup>.</li>
+  <li><b>Activado por defecto.</b> Search Party de Ring venía activado y había que desactivarlo<sup><a href="#r15">15</a></sup>.</li>
+  <li><b>Usos no declarados.</b> Las políticas de Amazon no mencionaban que las interacciones con Echo se usaban para publicidad; la empresa actualizó sus avisos después de que se publicó el estudio<sup><a href="#r20">20</a></sup>.</li>
+  <li><b>Consentimiento enterrado.</b> Según la demanda de Texas, los televisores guían al usuario a activar el ACR y esconden la explicación en lenguaje legal denso<sup><a href="#r14">14</a></sup>.</li>
+</ul>
+<h3>Lo que pasa cuando intentan ejercer sus derechos</h3>
+<p>Consumer Reports puso a prueba en 2020 el derecho a pedir que no vendan tus datos bajo la ley de California (CCPA): sus participantes enviaron 642 solicitudes a 214 empresas de datos<sup><a href="#r22">22</a></sup>.</p>
+<div class="chart">
+  <h5>Ejercer el derecho de exclusión fue difícil y casi nunca quedó confirmado</h5>
+  <p class="sub">Resultados de las pruebas de Consumer Reports, mayo y junio de 2020</p>
+  <div class="row"><span class="lab">Sitios donde al menos un participante no encontró el enlace</span><div class="bar c" data-tip="42.5 % de los sitios"><span class="f" style="width:42.5%"></span><em>42.5 %</em></div></div>
+  <div class="row"><span class="lab">Solicitudes que quedaron en espera o en duda</span><div class="bar c" data-tip="≈ 46 % de las pruebas"><span class="f" style="width:46%"></span><em>≈ 46 %</em></div></div>
+  <div class="row"><span class="lab">Solicitudes con confirmación clara</span><div class="bar c" data-tip="18 % de las solicitudes"><span class="f" style="width:18%"></span><em>18 %</em></div></div>
+  <div class="row"><span class="lab">Solicitudes abandonadas o bloqueadas</span><div class="bar c" data-tip="Al menos 14 %"><span class="f" style="width:14%"></span><em>≥ 14 %</em></div></div>
+  <div class="axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 %</span></div></div>
+  <p class="cap">Empresas de datos en general, no fabricantes de dispositivos. Fuente: Consumer Reports (2020)<sup><a href="#r22">22</a></sup>.</p>
+</div>
+<p>California prohibió después los patrones oscuros en el proceso de exclusión, pero un estudio de la Universidad de Chicago (2024) siguió encontrándolos y evaluó el cumplimiento de la ley<sup><a href="#r23">23</a></sup>.</p>
+<div class="note pink"><b>Hallazgo clave.</b> El control del consumidor depende de decisiones de diseño de las empresas: valores por defecto, qué funciones se pierden al proteger la privacidad, qué tan fácil es ejercer un derecho y qué opciones existen. Entre 2020 y 2026 ese control no creció de forma lineal; en algunos productos se redujo.</div>
+
+<h2 id="responsabilidad">Responsabilidad y regulación</h2>
+<h3>Quién debería proteger los datos</h3>
+<p>Los usuarios describen una responsabilidad compartida entre empresas, gobierno y ellos mismos, y se preocupan cuando esa relación falla<sup><a href="#r3">3</a></sup>. La encuesta del NIST de 2025 mide la brecha:</p>
+<div class="chart">
+  <h5>Los usuarios quieren que los fabricantes carguen con más responsabilidad</h5>
+  <p class="sub">% que asigna mucha o toda la responsabilidad por la privacidad; cada barra cubre el rango entre las cinco categorías de dispositivos</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Hoy</span><span><i style="background:var(--s2)"></i>Ideal</span></div>
+  <div class="row"><span class="lab">Fabricante</span><div class="pair"><div class="range" data-tip="Fabricante · hoy: 54–60 %"><span style="left:54%;width:6%"></span><em style="left:61%">54–60 %</em></div><div class="range b" data-tip="Fabricante · ideal: 63–78 %"><span style="left:63%;width:15%"></span><em style="left:79%">63–78 %</em></div></div></div>
+  <div class="row"><span class="lab">Gobierno</span><div class="pair"><div class="range" data-tip="Gobierno · hoy: 24–39 %"><span style="left:24%;width:15%"></span><em style="left:40%">24–39 %</em></div><div class="range b" data-tip="Gobierno · ideal: 28–45 %"><span style="left:28%;width:17%"></span><em style="left:46%">28–45 %</em></div></div></div>
+  <div class="row"><span class="lab">Usuario</span><div class="pair"><div class="range" data-tip="Usuario · hoy: 56–73 %"><span style="left:56%;width:17%"></span><em style="left:74%">56–73 %</em></div></div></div>
+  <div class="axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 %</span></div></div>
+  <p class="cap">Para el usuario, el reporte da el ideal solo para seguridad (56–76 %). Fuente: Haney et al. (2025)<sup><a href="#r5">5</a></sup>.</p>
+</div>
+<h3>El marco legal</h3>
+<ul>
+  <li><b>Sin ley federal integral.</b> Los estados llenan el vacío<sup><a href="#r16">16</a></sup>.</li>
+  <li><b>Leyes estatales.</b> En 2026 cuatro estados aprobaron leyes integrales y el total llegó a 24 (octubre de 2026)<sup><a href="#r16">16</a></sup>. Los conteos varían entre 23 y 25 según el criterio de cada analista.</li>
+  <li><b>Conocimiento ciudadano.</b> El 76 % respondió mal si la ley federal obliga a pedir consentimiento para rastrear, y el 79 % considera urgente que el Congreso regule<sup><a href="#r19">19</a></sup>.</li>
+  <li><b>FTC.</b> En 2023 Amazon aceptó pagar 25 millones de dólares por Alexa y 5.8 millones en reembolsos por Ring<sup><a href="#r7">7</a></sup>.</li>
+  <li><b>Fiscales estatales.</b> En diciembre de 2025 Texas demandó a Sony, Samsung, LG, Hisense y TCL por el uso de ACR, y destacó que Hisense y TCL tienen su sede en China<sup><a href="#r14">14</a></sup>.</li>
+  <li><b>Etiquetado.</b> En enero de 2025 se lanzó el U.S. Cyber Trust Mark, un sello voluntario de ciberseguridad<sup><a href="#r9">9</a></sup>. Solo el 33 % de los usuarios del NIST confía en etiquetas del gobierno<sup><a href="#r5">5</a></sup>.</li>
+</ul>
+
+<h2 id="cronologia">Cronología 2020–2026</h2>
+<ul class="tl">
+  <li><b>2020</b> Entra en vigor la CCPA; Consumer Reports documenta lo difícil que es ejercerla<sup><a href="#r22">22</a></sup>. NIST publica 40 entrevistas a usuarios<sup><a href="#r4">4</a></sup>.</li>
+  <li><b>2021</b> El mismo estudio del NIST se publica con foco en la responsabilidad compartida<sup><a href="#r3">3</a></sup>.</li>
+  <li><b>2023 (feb.)</b> Annenberg: 74 % de los adultos, resignados<sup><a href="#r19">19</a></sup>.</li>
+  <li><b>2023 (may.)</b> FTC y Amazon pactan por Alexa y Ring<sup><a href="#r7">7</a></sup>.</li>
+  <li><b>2023 (oct.)</b> Pew: más preocupación y menos comprensión que en 2019<sup><a href="#r6">6</a></sup>. Estudio en IMC sobre publicidad con datos de Echo<sup><a href="#r20">20</a></sup>.</li>
+  <li><b>2024</b> Estudio en IMC sobre ACR en smart TV<sup><a href="#r21">21</a></sup>; estudio sobre personalización y confianza<sup><a href="#r2">2</a></sup>.</li>
+  <li><b>2025 (ene.)</b> Lanzamiento del U.S. Cyber Trust Mark<sup><a href="#r9">9</a></sup>.</li>
+  <li><b>2025 (mar.)</b> Amazon retira el procesamiento de voz en el dispositivo<sup><a href="#r8">8</a></sup>.</li>
+  <li><b>2025 (dic.)</b> Texas demanda a fabricantes de smart TV; NIST publica su encuesta a 401 usuarios<sup><a href="#r14">14</a>,<a href="#r5">5</a></sup>.</li>
+  <li><b>2026 (feb.)</b> Polémica por Search Party de Ring; Ring cancela su integración con Flock Safety<sup><a href="#r15">15</a></sup>.</li>
+  <li><b>2026 (abr.)</b> Estudio en CHI sobre riesgos percibidos en asistentes personales del hogar<sup><a href="#r24">24</a></sup>.</li>
+  <li><b>2026 (oct.)</b> 24 estados con leyes integrales de privacidad<sup><a href="#r16">16</a></sup>.</li>
+</ul>
+
+<h2 id="vacios">Vacíos de investigación: qué resolvimos</h2>
+<p>El mapa inicial del estado del arte dejaba cinco vacíos. Esta tabla resume qué evidencia de otros autores encontramos para cada uno y qué queda abierto.</p>
+<table class="stack">
+  <thead><tr><th>Vacío</th><th>Qué encontramos</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr><td>Falta evidencia a lo largo del tiempo</td><td>Pew repitió preguntas en 2019 y 2023: subió la preocupación y bajó la comprensión<sup><a href="#r18">18</a>,<a href="#r6">6</a></sup>. Parks muestra el crecimiento de la adopción<sup><a href="#r12">12</a></sup>.</td><td><span class="verdict mid">Parcial</span> Son encuestas repetidas a muestras distintas, no a las mismas personas.</td></tr>
+    <tr><td>Las encuestas miden percepciones, no lo que se transmite</td><td>Dos estudios de medición de tráfico de red (IMC 2023 y 2024) prueban que los datos de Echo se usan para publicidad y que los smart TV capturan contenido incluso por HDMI<sup><a href="#r20">20</a>,<a href="#r21">21</a></sup>.</td><td><span class="verdict ok">Resuelto</span> para asistentes de voz y smart TV.</td></tr>
+    <tr><td>Efecto de la IA generativa</td><td>El caso de Alexa+ muestra opciones de privacidad retiradas para habilitar IA<sup><a href="#r8">8</a></sup>. Un estudio en CHI 2026 (412 encuestados) analiza riesgos percibidos en asistentes del hogar, pero con usuarios de China<sup><a href="#r24">24</a></sup>.</td><td><span class="verdict open">Abierto</span> No encontramos estudios académicos con usuarios de EE. UU.</td></tr>
+    <tr><td>Por qué casi nadie usa los controles</td><td>Tres explicaciones con datos: desconocimiento (77 % reprobó un examen básico), resignación (74 %)<sup><a href="#r19">19</a></sup> y fricción en el diseño (solo 18 % de solicitudes con confirmación clara)<sup><a href="#r22">22</a>,<a href="#r23">23</a></sup>.</td><td><span class="verdict ok">Resuelto</span> en buena medida.</td></tr>
+    <tr><td>Efecto de las leyes estatales</td><td>La evidencia sobre California muestra que los derechos existen pero son difíciles de ejercer<sup><a href="#r22">22</a>,<a href="#r23">23</a></sup>.</td><td><span class="verdict mid">Parcial</span> No hay comparaciones entre estados con y sin ley.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="hipotesis">Evaluación de la hipótesis</h2>
+<table class="stack">
+  <thead><tr><th>Afirmación</th><th>Veredicto</th><th>Evidencia</th></tr></thead>
+  <tbody>
+    <tr><td>Los dispositivos facilitan la vida diaria</td><td><span class="verdict ok">Respaldada</span></td><td>Los beneficios son la razón principal para usarlos<sup><a href="#r2">2</a>,<a href="#r5">5</a></sup></td></tr>
+    <tr><td>Aumentó la exposición a la recopilación de datos</td><td><span class="verdict ok">Respaldada</span></td><td>Más hogares, datos más íntimos, uso publicitario medido<sup><a href="#r12">12</a>,<a href="#r20">20</a>,<a href="#r21">21</a></sup></td></tr>
+    <tr><td>Aceptan compartir datos a cambio de comodidad</td><td><span class="verdict mid">Con matiz</span></td><td>Sí, pero en buena parte por resignación<sup><a href="#r4">4</a>,<a href="#r19">19</a></sup></td></tr>
+    <tr><td>No conocen bien cómo se usan sus datos</td><td><span class="verdict ok">Respaldada</span></td><td>67 % entiende poco o nada; 77 % reprueba un examen básico<sup><a href="#r6">6</a>,<a href="#r19">19</a></sup></td></tr>
+    <tr><td>Tienen poco control</td><td><span class="verdict ok">Respaldada</span></td><td>Controles poco usados, condicionados, difíciles de ejercer o retirados<sup><a href="#r5">5</a>,<a href="#r8">8</a>,<a href="#r22">22</a></sup></td></tr>
+  </tbody>
+</table>
+<h3>Hipótesis reformulada (propuesta)</h3>
+<p class="hyp">Entre 2020 y 2026, los dispositivos inteligentes facilitaron las actividades cotidianas de los consumidores estadounidenses, pero ampliaron la recopilación de datos personales sin aumentar en la misma medida su control efectivo sobre ellos. Muchos usuarios aceptan compartir información a cambio de comodidad y personalización, aunque esa aceptación responde tanto a los beneficios percibidos como a la falta de alternativas reales, información clara y controles fáciles de usar; además, su nivel de preocupación varía según el tipo de dispositivo.</p>
+
+<h2 id="debates">Debates y contraargumentos</h2>
+<ul>
+  <li><b>«El control sí mejoró.»</b> Hay más leyes estatales, sanciones y una etiqueta federal<sup><a href="#r7">7</a>,<a href="#r9">9</a>,<a href="#r16">16</a></sup>. <i>Respuesta:</i> son derechos formales difíciles de ejercer, sanciones posteriores o medidas voluntarias<sup><a href="#r22">22</a></sup>.</li>
+  <li><b>«Los usuarios no son ingenuos.»</b> Distinguen entre dispositivos<sup><a href="#r5">5</a></sup>. <i>Respuesta:</i> juzgar el riesgo no equivale a poder controlarlo.</li>
+  <li><b>«Compartir datos es racional.»</b> Si el beneficio es alto, aceptar es lógico<sup><a href="#r2">2</a></sup>. <i>Respuesta:</i> la resignación también es una respuesta racional, pero ante la vigilancia, no ante una elección libre<sup><a href="#r10">10</a></sup>.</li>
+  <li><b>«La presión pública funciona.»</b> Ring canceló su integración con Flock<sup><a href="#r15">15</a></sup>. <i>Respuesta:</i> es un caso reactivo; Community Requests siguió operando<sup><a href="#r15">15</a></sup>.</li>
+  <li><b>«Annenberg tiene un conflicto de interés.»</b> La encuesta la financió Facebook<sup><a href="#r19">19</a></sup>. <i>Respuesta:</i> la donación fue sin restricciones y sus hallazgos coinciden con Pew<sup><a href="#r6">6</a></sup>.</li>
+</ul>
+
+<h2 id="conclusion">Conclusión</h2>
+<div class="concl"><p>Entre 2020 y 2026, el uso de dispositivos inteligentes en los hogares de Estados Unidos <b>amplió la exposición de los consumidores a la recopilación de datos personales y no aumentó en la misma medida su control sobre ellos</b>. La brecha entre lo que se recopila y lo que el consumidor puede decidir se ensanchó.</p></div>
+<div class="gap3" aria-label="Esquema conceptual de la brecha de control">
+  <div><span class="arrow">↑</span><b>Recopilación</b>Más hogares, más dispositivos y datos más íntimos: voz, video, presencia, lo que se ve en la TV.</div>
+  <div><span class="arrow">↑</span><b>Derechos formales</b>24 leyes estatales, sanciones de la FTC y de Texas, una etiqueta federal voluntaria.</div>
+  <div><span class="arrow">→</span><b>Control efectivo</b>Controles poco usados, difíciles de ejercer, condicionados a perder funciones o retirados.</div>
+</div>
+<p class="cap">Esquema conceptual del equipo; no representa datos.</p>
+
+<h3>Respuesta a las preguntas secundarias</h3>
+<p><b>1. Qué se recopila y qué preocupa.</b> Los dispositivos recopilan voz, video del hogar y del vecindario, patrones de presencia y hábitos de consumo de medios. Los estudios de medición confirman que estos datos alimentan perfiles publicitarios<sup><a href="#r20">20</a>,<a href="#r21">21</a></sup>. Las principales preocupaciones son el acceso no autorizado, la retención indefinida, el uso comercial no declarado y la imposibilidad de borrar. Los asistentes de voz son el dispositivo que más preocupa<sup><a href="#r5">5</a></sup>.</p>
+<p><b>2. Cómo equilibran comodidad y riesgo.</b> Los consumidores sí hacen un cálculo, pero con información incompleta y pocas alternativas. Una parte acepta porque valora los beneficios<sup><a href="#r2">2</a>,<a href="#r5">5</a></sup>; otra, porque siente que no puede hacer nada<sup><a href="#r19">19</a></sup>. Cuando la información es clara, cambian su conducta e incluso pagarían más por privacidad<sup><a href="#r11">11</a></sup>.</p>
+
+<h3>Implicaciones para los negocios internacionales</h3>
+<ul>
+  <li><b>La privacidad puede ser una ventaja competitiva.</b> Si los consumidores pagan una prima por mejores prácticas<sup><a href="#r11">11</a></sup> y solo el 14 % confía en que las empresas usen sus datos en su favor<sup><a href="#r19">19</a></sup>, una marca que demuestre transparencia puede diferenciarse.</li>
+  <li><b>Costo de cumplimiento en un mosaico regulatorio.</b> Una empresa extranjera que vende dispositivos en EE. UU. debe cumplir con hasta 24 leyes estatales distintas, sin un estándar federal<sup><a href="#r16">16</a></sup>.</li>
+  <li><b>Riesgo legal y geopolítico.</b> Las demandas de Texas señalaron el origen chino de dos fabricantes<sup><a href="#r14">14</a></sup>: la privacidad también se usa como argumento de soberanía de datos frente a empresas extranjeras.</li>
+  <li><b>Riesgo reputacional.</b> El caso Ring muestra que una función o alianza mal recibida puede revertirse en semanas<sup><a href="#r15">15</a></sup>.</li>
+</ul>
+
+<h3>Limitaciones</h3>
+<ul>
+  <li>La evidencia longitudinal compara muestras distintas, no a las mismas personas.</li>
+  <li>Varias cifras (Pew, Annenberg, Consumer Reports) se refieren a privacidad de datos en general, no solo al hogar inteligente.</li>
+  <li>Tres fuentes centrales provienen del mismo equipo del NIST, y dos de ellas son el mismo estudio.</li>
+  <li>Los casos legales son acusaciones; ninguno terminó en una sentencia que pruebe los hechos.</li>
+</ul>
+
+<h3>Líneas de investigación futura</h3>
+<ul>
+  <li>Estudios con usuarios de EE. UU. sobre asistentes con IA generativa.</li>
+  <li>Comparaciones entre estados con y sin leyes integrales de privacidad.</li>
+  <li>Paneles que sigan a los mismos usuarios en el tiempo.</li>
+  <li>Medición del tráfico de otras categorías: cámaras, termostatos y sensores.</li>
+</ul>
+
+<h2 id="referencias">Referencias</h2>
+<p class="tag">1 a 5: fuentes originales del equipo · 6 a 17: primera ronda de investigación · 18 a 24: fuentes para resolver los vacíos.</p>
+<ol class="refs">
+  <li id="r1">Buil-Gil, D., Kemp, S., Kuenzel, S., Coventry, L., Zakhary, S., Tilley, D., & Nicholson, J. (2023). The digital harms of smart home devices: A systematic literature review. <i>Computers in Human Behavior, 145</i>, 107770. <a href="https://doi.org/10.1016/j.chb.2023.107770">https://doi.org/10.1016/j.chb.2023.107770</a></li>
+  <li id="r2">Chan-Olmsted, S., Chen, H., & Kim, H. J. (2024). In smartness we trust: Consumer experience, smart device personalization and privacy balance. <i>Journal of Consumer Marketing, 41</i>(6), 597–609. <a href="https://doi.org/10.1108/JCM-12-2021-5072">https://doi.org/10.1108/JCM-12-2021-5072</a></li>
+  <li id="r3">Haney, J., Acar, Y., & Furman, S. (2021). "It's the company, the government, you and I": User perceptions of responsibility for smart home privacy and security. En <i>30th USENIX Security Symposium</i> (pp. 411–428). USENIX Association. <a href="https://www.usenix.org/conference/usenixsecurity21/presentation/haney">usenix.org</a></li>
+  <li id="r4">Haney, J., Furman, S., & Acar, Y. (2020). <i>Research report: User perceptions of smart home privacy and security</i> (NISTIR 8330). National Institute of Standards and Technology. <a href="https://doi.org/10.6028/NIST.IR.8330">https://doi.org/10.6028/NIST.IR.8330</a></li>
+  <li id="r5">Haney, J., Acar, Y., Li, A., & Haney, F. (2025). <i>Survey on smart home users' security and privacy perceptions and actions: A device category perspective</i> (NIST SP 1343). National Institute of Standards and Technology. <a href="https://doi.org/10.6028/NIST.SP.1343">https://doi.org/10.6028/NIST.SP.1343</a></li>
+  <li id="r6">McClain, C., Faverio, M., Anderson, M., & Park, E. (2023, 18 de octubre). <i>How Americans view data privacy</i>. Pew Research Center. <a href="https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/">pewresearch.org</a></li>
+  <li id="r7">Kreidler, J. (2023, 31 de mayo). <i>FTC says: Amazon didn't protect Alexa users' or children's privacy</i> [Alerta al consumidor]. Federal Trade Commission. <a href="https://consumer.ftc.gov/consumer-alerts/2023/05/ftc-says-amazon-didnt-protect-alexa-users-or-childrens-privacy">consumer.ftc.gov</a></li>
+  <li id="r8">Ha, A. (2025, 15 de marzo). <i>Amazon's Echo is ending its 'Do Not Send Voice Recordings' feature, starting March 28</i>. TechCrunch. <a href="https://techcrunch.com/2025/03/15/amazons-echo-will-send-all-voice-recordings-to-the-cloud-starting-march-28">techcrunch.com</a></li>
+  <li id="r9">The White House. (2025, 7 de enero). <i>White House launches "U.S. Cyber Trust Mark", providing American consumers an easy label to see if connected devices are cybersecure</i>. <a href="https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2025/01/07/white-house-launches-u-s-cyber-trust-mark-providing-american-consumers-an-easy-label-to-see-if-connected-devices-are-cybersecure">bidenwhitehouse.archives.gov</a></li>
+  <li id="r10">Draper, N. A., & Turow, J. (2019). The corporate cultivation of digital resignation. <i>New Media & Society, 21</i>(8), 1824–1839. <a href="https://doi.org/10.1177/1461444819833331">https://doi.org/10.1177/1461444819833331</a></li>
+  <li id="r11">Emami-Naeini, P., Dheenadhayalan, J., Agarwal, Y., & Cranor, L. F. (2023). Are consumers willing to pay for security and privacy of IoT devices? En <i>32nd USENIX Security Symposium</i> (pp. 1505–1522). USENIX Association. <a href="https://www.usenix.org/conference/usenixsecurity23/presentation/emami-naeini">usenix.org</a></li>
+  <li id="r12">Parks Associates. (2025, 12 de agosto). <i>Approximately 13 million new US internet households have entered the smart home market since 2020</i>. ISE Magazine. · Holcomb, D. (2026, 16 de junio). <i>The intelligent home: The next phase of the connected home</i>. Parks Associates. <a href="https://isemag.com/industry-trends-and-research/reports/news/55309347/approximately-13-million-new-us-internet-households-have-entered-the-smart-home-market-since-2020">isemag.com</a> · <a href="https://www.parksassociates.com/blogs/analyst-blog/the-intelligent-home-the-next-phase-of-the-connected-home">parksassociates.com</a></li>
+  <li id="r13">Arntz, P. (2025, 18 de marzo). <i>Amazon disables privacy option, will send your Echo voice recordings to the cloud</i>. Malwarebytes. <a href="https://www.malwarebytes.com/es/blog/news/2025/03/amazon-disables-option-to-store-echo-voice-recordings-on-your-device">malwarebytes.com</a> <span class="tag">Respaldo de la referencia 8.</span></li>
+  <li id="r14">White, L. (2026, 26 de enero). <i>Automated content recognition technology takes privacy enforcement spotlight</i>. IAPP. <a href="https://iapp.org/news/a/automated-content-recognition-technology-takes-privacy-enforcement-spotlight">iapp.org</a> · Markander, M., & Lee, J. (2025, 17 de diciembre). <i>Texas sues 5 TV makers for 'spying' on users with periodic screenshots</i>. PCWorld. <a href="https://www.pcworld.com/article/3014158/">pcworld.com</a></li>
+  <li id="r15">Associated Press. (2026, 13 de febrero). <i>Amazon's smart doorbell maker Ring scraps partnership with company after Super Bowl ad backlash</i> [Publicado en ABC7]. <a href="https://abc7.com/18596207/">abc7.com</a> · AppleInsider. (2026, 13 de febrero). <i>Ring killing Flock deal exposes the trust problem in AI-powered home security</i>. <a href="https://appleinsider.com/articles/26/02/13/ring-killing-flock-deal-exposes-the-trust-problem-in-ai-powered-home-security">appleinsider.com</a></li>
+  <li id="r16">Rieper, M. (2026, 28 de octubre). <i>Twenty-four states now have comprehensive consumer privacy laws</i>. MultiState. <a href="https://www.multistate.us/insider/2026/10/28/twenty-four-states-now-have-comprehensive-consumer-privacy-laws">multistate.us</a></li>
+  <li id="r17">Haney, J., Acar, Y., Li, A., & Haney, F. (2025). Smart home users' security and privacy perceptions and actions differ by device category: Results from a U.S. survey. En <i>HCI for Cybersecurity, Privacy and Trust</i> (Vol. 15815, pp. 188–207). HCI International 2025. <a href="https://csrc.nist.gov/pubs/conference/2025/06/12/smart-home-users-security-and-privacy-percepti-(1)/final">csrc.nist.gov</a> <span class="tag">Versión con revisión por pares de la referencia 5.</span></li>
+  <li id="r18">Auxier, B., Rainie, L., Anderson, M., Perrin, A., Kumar, M., & Turner, E. (2019). <i>Americans and privacy: Concerned, confused and feeling lack of control over their personal information</i>. Pew Research Center. <a href="https://www.pewresearch.org/internet/2019/11/15/americans-and-privacy-concerned-confused-and-feeling-lack-of-control-over-their-personal-information/">pewresearch.org</a></li>
+  <li id="r19">Turow, J., Lelkes, Y., Draper, N. A., & Waldman, A. E. (2023). <i>Americans can't consent to companies' use of their data: They admit they don't understand it, say they're helpless to control it, and believe they're harmed when firms use their data—making what companies do illegitimate</i>. Annenberg School for Communication, University of Pennsylvania. <a href="https://www.asc.upenn.edu/sites/default/files/2023-02/Americans_Can't_Consent.pdf">asc.upenn.edu</a></li>
+  <li id="r20">Iqbal, U., Bahrami, P. N., Trimananda, R., Cui, H., Gamero-Garrido, A., Dubois, D., Choffnes, D., Markopoulou, A., Roesner, F., & Shafiq, Z. (2023). Tracking, profiling, and ad targeting in the Alexa Echo smart speaker ecosystem. En <i>Proceedings of the 2023 ACM Internet Measurement Conference (IMC '23)</i>. ACM. <a href="https://doi.org/10.1145/3618257.3624803">https://doi.org/10.1145/3618257.3624803</a></li>
+  <li id="r21">Anselmi, G., Vekaria, Y., D'Souza, A., Callejo, P., Mandalari, A. M., & Shafiq, Z. (2024). Watching TV with the second-party: A first look at automatic content recognition tracking in smart TVs. En <i>Proceedings of the 2024 ACM Internet Measurement Conference (IMC '24)</i> (pp. 622–634). ACM. <a href="https://doi.org/10.1145/3646547.3689013">https://doi.org/10.1145/3646547.3689013</a></li>
+  <li id="r22">Consumer Reports. (2020). <i>California Consumer Privacy Act: Are consumers' digital rights protected?</i> Consumer Reports Digital Lab. <a href="https://innovation.consumerreports.org/CR_CCPA-Are-Consumers-Digital-Rights-Protected_092020_vf.pdf">innovation.consumerreports.org</a></li>
+  <li id="r23">Tran, V. H., Mehrotra, A., Sharma, R., Chetty, M., Feamster, N., Frankenreiter, J., & Strahilevitz, L. (2024). <i>Dark patterns in the opt-out process and compliance with the California Consumer Privacy Act (CCPA)</i> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2409.09222">arxiv.org/abs/2409.09222</a></li>
+  <li id="r24">Zhang, S., Li, S., Xing, H., Liu, J., Kong, Y., Yi, X., & Li, H. (2026). "Privacy across the boundary": Examining perceived privacy risk across data transmission and sharing ranges of smart home personal assistants. En <i>Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems</i>. ACM. <a href="https://doi.org/10.1145/3772318.3790455">https://doi.org/10.1145/3772318.3790455</a> <span class="tag">Muestra de China.</span></li>
+</ol>
+
+<h2 id="glosario">Glosario</h2>
+<dl>
+  <dt><b>ACR (reconocimiento automático de contenido)</b></dt><dd>Tecnología de los smart TV que identifica lo que aparece en pantalla comparándolo con una base de datos.</dd>
+  <dt><b>Autonomía de datos</b></dt><dd>Capacidad real del usuario para decidir qué se recopila, cómo se usa y cuándo se borra.</dd>
+  <dt><b>CCPA</b></dt><dd>Ley de Privacidad del Consumidor de California, vigente desde 2020; la primera ley estatal integral.</dd>
+  <dt><b>COPPA</b></dt><dd>Ley de EE. UU. que protege en línea los datos de menores de 13 años.</dd>
+  <dt><b>FTC</b></dt><dd>Comisión Federal de Comercio de EE. UU.; sanciona prácticas engañosas, incluidas las de privacidad.</dd>
+  <dt><b>Internet de las cosas (IoT)</b></dt><dd>Objetos físicos conectados que recopilan e intercambian datos.</dd>
+  <dt><b>NIST</b></dt><dd>Instituto Nacional de Estándares y Tecnología de EE. UU.</dd>
+  <dt><b>Paradoja personalización–privacidad</b></dt><dd>Entre más personalizado el servicio, más datos necesita, lo que eleva las preocupaciones de privacidad.</dd>
+  <dt><b>Patrones oscuros</b></dt><dd>Diseños de interfaz que empujan al usuario a decisiones que no tomaría con información clara.</dd>
+  <dt><b>Resignación digital</b></dt><dd>Estado en que la persona quiere controlar su información pero se siente incapaz de hacerlo.</dd>
+  <dt><b>U.S. Cyber Trust Mark</b></dt><dd>Sello voluntario de la FCC para dispositivos conectados que cumplen estándares básicos de ciberseguridad.</dd>
+</dl>
+</article>
+
+<aside>
+  <div class="infobox">
+    <h4>Ficha del tema</h4>
+    <dl>
+      <dt>Ámbito</dt><dd>Hogares de EE. UU.</dd>
+      <dt>Periodo</dt><dd>2020–2026</dd>
+      <dt>Hogares con internet con al menos un dispositivo central</dt><dd>49 %<sup><a href="#r12">12</a></sup></dd>
+      <dt>Hogares con dispositivos</dt><dd>54 millones<sup><a href="#r12">12</a></sup></dd>
+      <dt>Dispositivo que más preocupa</dt><dd>Asistente de voz (73 %)<sup><a href="#r5">5</a></sup></dd>
+      <dt>Adultos resignados</dt><dd>74 %<sup><a href="#r19">19</a></sup></dd>
+      <dt>Ley federal integral</dt><dd>No existe<sup><a href="#r16">16</a></sup></dd>
+      <dt>Estados con ley integral</dt><dd>24 (oct. 2026)<sup><a href="#r16">16</a></sup></dd>
+      <dt>Caso emblemático</dt><dd>FTC vs. Amazon, 2023<sup><a href="#r7">7</a></sup></dd>
+      <dt>Hipótesis</dt><dd>Mayormente respaldada</dd>
+      <dt>Equipo</dt><dd>Se Aceptan Cookies · Grupo 1746</dd>
+    </dl>
+  </div>
+</aside>
+</main>
+
+<div id="tip" role="tooltip"></div>
+
+<footer class="band">
+  <p style="max-width:1240px;margin:0 auto">Estado del arte elaborado para el Seminario de Negocios Internacionales III, FCA UNAM. Las cifras provienen de las referencias citadas; los casos legales se presentan como acusaciones, no como hechos probados.</p>
+</footer>
+
+<script>
+{
+  const tip=document.getElementById('tip');
+  const show=(el,x,y)=>{tip.textContent=el.dataset.tip;tip.style.left=Math.min(x+12,innerWidth-270)+'px';tip.style.top=(y+14)+'px';tip.style.opacity=1};
+  document.querySelectorAll('[data-tip]').forEach(el=>{
+    el.addEventListener('mousemove',e=>show(el,e.clientX,e.clientY));
+    el.addEventListener('mouseleave',()=>{tip.style.opacity=0});
+    el.addEventListener('touchstart',e=>{const t=e.touches[0];show(el,t.clientX,t.clientY)},{passive:true});
+  });
+}
+</script>
+</body>
+</html>
